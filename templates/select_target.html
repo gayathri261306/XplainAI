@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Target | XplainAI</title>
+
+<style>
+/* ========== GLOBAL ========== */
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #0a1020, #020617);
+    color: white;
+}
+
+/* ========== ANIMATED BACKGROUND ========== */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+/* ========== CENTERING ========== */
+.center {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ========== GLASS CONTAINER ========== */
+.container {
+    width: 620px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    backdrop-filter: blur(18px);
+    padding: 42px;
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+
+/* ========== HEADINGS ========== */
+h2 {
+    text-align: center;
+    margin-top: 0;
+    font-size: 28px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 15px;
+    opacity: 0.8;
+    margin-bottom: 30px;
+}
+
+/* ========== INFO BOX ========== */
+.info-box {
+    background: rgba(255,255,255,0.10);
+    border-left: 4px solid #7f8cff;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 26px;
+    line-height: 1.6;
+}
+
+/* ========== FORM ELEMENTS ========== */
+label {
+    font-size: 16px;
+    margin-bottom: 8px;
+    display: block;
+    opacity: 0.9;
+}
+
+select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+
+    max-height: 220px;   /* LIMIT HEIGHT */
+    overflow-y: auto;   /* ENABLE SCROLL */
+}
+
+/* ✅ ONLY FIX — makes dropdown list white */
+select option {
+    color: black;
+    background: white;
+}
+
+/* ========== BUTTON ========== */
+button {
+    margin-top: 30px;
+    width: 100%;
+    padding: 16px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #5a6cff, #7f8cff);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    box-shadow: 0 15px 40px rgba(90,108,255,0.6);
+    transform: translateY(-1px);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="center">
+    <div class="container">
+
+        <h2>Select Target Column</h2>
+        <div class="subtitle">Define the output variable for prediction</div>
+
+        <div class="info-box">
+            <strong>What is a Target Column?</strong><br>
+            The target column is the variable that the model will predict.
+            <br>
+            
+          
+            ⚠ Avoid selecting ID or Name columns as targets.
+        </div>
+
+        <form action="/select_drop_columns" method="POST">
+
+            <input type="hidden" name="file_path" value="{{ file_path }}">
+            <input type="hidden" name="task" value="{{ task }}">
+
+            <label>Select Target Feature</label>
+
+            <select name="target" required size="6">
+                {% for col in columns %}
+                <option value="{{ col }}">{{ col }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Continue</button>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+let w, h;
+const points = [];
+
+function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+for (let i = 0; i < 120; i++) {
+    points.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4
+    });
+}
+
+function animate() {
+    ctx.clearRect(0,0,w,h);
+    points.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        ctx.fillStyle = "#9fb0ff";
+        ctx.fillRect(p.x, p.y, 2, 2);
+
+        points.forEach(q => {
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if (d < 120) {
+                ctx.strokeStyle = "rgba(150,170,255,0.15)";
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+            }
+        });
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

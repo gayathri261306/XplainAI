@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Mismatch</title>
+</head>
+<body>
+<script>
+alert(
+  "❌ Task Mismatch!\n\n" +
+  "You selected {{ user_task | capitalize }} initially,\n" +
+  "but the selected target column '{{ target }}' indicates a {{ inferred_task | capitalize }} problem.\n\n" +
+  "This operation is not possible."
+);
+window.history.back();
+</script>
+</body>
+</html>

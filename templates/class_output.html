@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Classification Output</title>
+
+<style>
+body{
+    font-family:Arial;
+    padding:30px;
+     background:#0a1233;
+}
+
+/* -------- Tabs -------- */
+.tabs{
+    display:flex;
+    gap:12px;
+    margin-bottom:25px;
+}
+
+.tab-btn{
+    padding:10px 18px;
+    border:none;
+    background:#e0e0e0;
+    cursor:pointer;
+    border-radius:6px;
+    font-weight:bold;
+}
+
+.tab-btn.active{
+    background:#3e8ef7;
+    color:white;
+}
+
+/* -------- SHAP Dropdown -------- */
+.dropdown{
+    position:relative;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:42px;
+    left:0;
+    background:#20212c;
+    border-radius:6px;
+    min-width:180px;
+    z-index:10;
+}
+
+.dropdown-menu a{
+    display:block;
+    padding:10px;
+    color:white;
+    text-decoration:none;
+}
+
+.dropdown-menu a:hover{
+    background:#3e8ef7;
+}
+
+.dropdown.active .dropdown-menu{
+    display:block;
+}
+
+/* -------- Content -------- */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* -------- Cards -------- */
+.card{
+    background:white;
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:25px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.positive{color:green;}
+.negative{color:red;}
+
+/* TECHNICAL DROPDOWNS */
+
+details summary{
+    list-style:none;
+    cursor:pointer;
+    font-weight:bold;
+    padding:12px 16px;
+    background:#1e3a8a;       /* DARK BLUE */
+    color:white;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    transition:0.3s;
+}
+
+/* Remove default marker */
+details summary::-webkit-details-marker{
+    display:none;
+}
+
+/* Arrow */
+details summary::after{
+    content:"▾";            /* DOWN ARROW */
+    font-size:18px;
+    transition:0.3s;
+}
+
+/* WHEN OPEN */
+details[open] summary{
+    background:#3e8ef7;     /* LIGHT BLUE */
+}
+
+/* Arrow rotates sideways */
+details[open] summary::after{
+    content:"▸";            /* SIDE ARROW */
+}
+
+/* Hover */
+details summary:hover{
+    box-shadow:0 0 12px rgba(62,142,247,0.6);
+}
+
+/* WHITE BACKGROUND FOR TECHNICAL CONTENT ONLY */
+
+details .content{
+    background:white !important;
+    color:black;
+    border-radius:10px;
+    padding:18px;
+}
+
+/* Fix text inside */
+details .content *{
+    color:black !important;
+}
+
+/* Keep header blue */
+details summary{
+    color:white !important;
+}
+
+
+
+.shap-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.info-icon{
+  cursor:pointer;
+  font-size:14px;
+  color:#2563eb;
+}
+
+.tooltip-box{
+  display:none;
+  position:absolute;
+  background:#111827;
+  color:white;
+  padding:10px;
+  border-radius:6px;
+  font-size:12px;
+  width:220px;
+  margin-top:5px;
+  z-index:10;
+}
+
+.explain-box{
+  background:#f5f7fa;
+  padding:14px;
+  border-left:4px solid #3b82f6;
+  margin-top:15px;
+  font-size:14px;
+}
+
+
+
+.content{
+    overflow-x:auto;
+}
+
+
+.content table {
+    margin: auto !important;
+}
+
+/* Fix LIME hidden bars */
+.content div {
+    overflow: visible !important;
+}
+
+/* Remove arrow buttons */
+.content button {
+    display: none !important;
+}
+
+/* ---- HARD OVERRIDE LIME LAYOUT ---- */
+
+/* Kill horizontal scrolling */
+#lime .content {
+    overflow-x: visible !important;
+}
+
+/* Force LIME internal containers to expand */
+#lime .content > div {
+    width: 100% !important;
+    overflow: visible !important;
+}
+
+/* Remove Plotly arrow controls */
+#lime .modebar,
+#lime .plotly .modebar {
+    display: none !important;
+}
+
+/* Stop inline transforms */
+#lime [style*="translate"] {
+    transform: none !important;
+}
+
+/* Make bar widgets fully visible */
+#lime svg {
+    overflow: visible !important;
+}
+/* Heading container */
+.section-title{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:0;      /* IMPORTANT */
+    margin-bottom:14px;
+}
+.card h2{
+    margin-top:0;
+}
+
+
+/* Info bubble */
+.info-dot{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:white;              /* white bubble */
+    color:#2563eb;                 /* blue i */
+    font-size:12px;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:0.25s;
+    border:1px solid #c7d2fe;
+}
+
+/* Hover magic */
+.info-dot:hover{
+    transform:scale(1.15);
+    box-shadow:0 0 12px rgba(37,99,235,0.7);
+    background:#2563eb;
+    color:white;
+}
+/* HARD RESET heading position */
+.card > .section-title{
+    margin:0 !important;
+    padding:0 !important;
+}
+
+/* REMOVE image top spacing */
+.card img{
+    display:block;
+    margin-top:10px;   /* controlled spacing */
+}
+/* Make all plots responsive */
+.tab-content img{
+    max-width:100%;
+    height:auto;
+    display:block;
+    margin:auto;
+}
+
+
+
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= TABS ================= -->
+<div class="tabs">
+
+<button class="tab-btn active" onclick="openTab('result',this)">Result</button>
+<button class="tab-btn" onclick="openTab('lime',this)">LIME</button>
+
+<div class="dropdown" id="shapDropdown">
+    <button class="tab-btn" id="shapBtn" onclick="toggleDropdown()">
+        SHAP ▾
+    </button>
+
+    <div class="dropdown-menu">
+        <a href="#" onclick="openSubTab(event,'shap-local')">Local Explanation</a>
+        <a href="#" onclick="openSubTab(event,'shap-global')">Global Explanation</a>
+    </div>
+</div>
+
+</div>
+
+<!-- ================= RESULT ================= -->
+<div id="result" class="tab-content active">
+
+<div class="card">
+<h3>Prediction Result</h3>
+<p><b>Class:</b> {{ prediction }}</p>
+<p><b>Confidence:</b> {{ confidence_level }}</p>
+</div>
+
+<div class="card">
+<h3>Model Performance</h3>
+<p><b>Accuracy:</b> {{ accuracy }}%</p>
+
+<ul>
+{% for cls, prob in probabilities.items() %}
+<li>Class {{ cls }}: {{ prob }}%</li>
+{% endfor %}
+</ul>
+</div>
+
+</div>
+
+<!-- ================= LIME ================= -->
+<div id="lime" class="tab-content">
+<div class="card">
+<h2 class="section-title">
+    LIME Explanation
+    <span class="info-dot" onclick="goToGuide()">i</span>
+</h2>
+
+<img src="{{ url_for('static', filename=lime_plot) }}" width="600">
+
+<h4 class="positive">Increasing</h4>
+
+{% if lime_summary.positive %}
+<ul>
+{% for f in lime_summary.positive %}
+<li>{{ f }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p style="color:gray;">No factors increased prediction</p>
+{% endif %}
+
+
+<h4 class="negative">Decreasing</h4>
+{% if lime_summary.negative %}
+<ul>
+{% for f in lime_summary.negative %}
+<li>{{ f }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p style="color:gray;">No factors decreased prediction</p>
+{% endif %}
+</div>
+
+<details>
+<summary>Technical (LIME)</summary>
+
+<div class="content">
+{{ lime_html | safe }}
+
+<!-- Explanation box -->
+<div class="explain-box">
+<b>What do these values mean?</b><br><br>
+
+The numbers shown are 
+<b>scaled model inputs</b>, not the original values.<br><br>
+
+They come from preprocessing steps like normalization that help the
+model learn better.<br><br>
+
+<b>How to read them:</b><br>
+• Value close to <b>0</b> → feature is low relative to dataset<br>
+• Value close to <b>1</b> → feature is high relative to dataset<br>
+• Around <b>0.5</b> → feature is average<br><br>
+
+<b>Important:</b><br>
+These are <u>not</u> real-world units.<br>
+They only show how the model internally represents your input.
+LIME explanations are approximate and may vary slightly between runs due to random sampling
+</div>
+
+</div>
+</details>
+
+</div>
+
+<!-- ================= SHAP LOCAL ================= -->
+<div id="shap-local" class="tab-content">
+<div class="card">
+
+<h2 class="section-title">
+    SHAP Local Explanation
+    <span class="info-dot" onclick="goToGuide()">i</span>
+</h2>
+
+ 
+
+
+<img src="{{ url_for('static', filename=shap_local_bar) }}" >
+
+<h4 class="positive">Increasing</h4>
+
+{% if lime_summary.positive %}
+<ul>
+{% for f in lime_summary.positive %}
+<li>{{ f }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p style="color:gray;">No factors increased prediction</p>
+{% endif %}
+
+
+<h4 class="negative">Decreasing</h4>
+{% if shap_summary.negative %}
+<ul>
+{% for f in shap_summary.negative %}
+<li>{{ f }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p style="color:gray;">No factors decreased prediction</p>
+{% endif %}
+</div>
+
+<details>
+<summary>Technical – Force Plot</summary>
+<div class="content">
+<img src="{{ url_for('static', filename=shap_force_plot) }}" >
+</div>
+<div class="explain-box" id="autoText"></div>
+</details>
+
+
+</div>
+
+<!-- ================= SHAP GLOBAL ================= -->
+<div id="shap-global" class="tab-content">
+<div class="card">
+<h2 class="section-title">
+   SHAP Global Explanation
+    <span class="info-dot" onclick="goToGuide()">i</span>
+</h2>
+
+<img src="{{ url_for('static', filename=shap_global_bar) }}" >
+
+<p>
+<b>Model mainly relies on:</b><br>
+{{ shap_summary.global[:3] | join(", ") }}
+</p>
+</div>
+
+<details>
+<summary>Technical – Summary Plot</summary>
+<div class="content">
+<img src="{{ url_for('static', filename=shap_summary_plot) }}" >
+<ul>
+{% for line in shap_summary_text %}
+<li>{{ line }}</li>
+{% endfor %}
+</ul>
+<div class="explanation-text">
+            <b>How to read this summary plot:</b>
+            <ul>
+                <li><b>Each dot</b> represents one data sample</li>
+                <li><b>SHAP value &gt; 0</b> → increases prediction</li>
+                <li><b>SHAP value &lt; 0</b> → decreases prediction</li>
+                <li><b style="color:#e74c3c;">Red</b> → high feature value</li>
+                <li><b style="color:#1f77b4;">Blue</b> → low feature value</li>
+                <li><b>Wider spread</b> → feature impact varies across samples</li>
+            </ul>
+        </div>
+</div>
+</details>
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+
+    function goToGuide(){
+    window.location.href="/info";
+}
+
+
+function clearActiveTabs(){
+    document.querySelectorAll(".tab-btn")
+        .forEach(b => b.classList.remove("active"));
+}
+
+function clearActiveContent(){
+    document.querySelectorAll(".tab-content")
+        .forEach(t => t.classList.remove("active"));
+}
+
+/* MAIN TABS */
+function openTab(id, btn){
+    clearActiveContent();
+    clearActiveTabs();
+
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+
+    // close SHAP dropdown
+    document.getElementById("shapDropdown")
+        .classList.remove("active");
+}
+
+/* SHAP DROPDOWN */
+function toggleDropdown(){
+    clearActiveTabs();
+
+    let dd = document.getElementById("shapDropdown");
+    dd.classList.toggle("active");
+
+    document.getElementById("shapBtn")
+        .classList.add("active");
+}
+
+/* SHAP SUBTABS */
+function openSubTab(e,id){
+    e.preventDefault();
+
+    clearActiveContent();
+    clearActiveTabs();
+
+    document.getElementById(id)
+        .classList.add("active");
+
+    document.getElementById("shapBtn")
+        .classList.add("active");
+
+    // keep dropdown open
+    document.getElementById("shapDropdown")
+        .classList.add("active");
+}
+
+/* Tooltip */
+const info = document.getElementById("infoIcon");
+const box = document.getElementById("tooltipBox");
+if(info){
+info.onmouseenter = ()=> box.style.display="block";
+info.onmouseleave = ()=> box.style.display="none";
+}
+
+
+/* SHAP AUTO TEXT */
+document.addEventListener("DOMContentLoaded", function(){
+
+  {% if shap_data %}
+
+  let shapData = {{ shap_data | tojson | safe }};
+
+  if(shapData && shapData.features){
+
+    let top = shapData.features.sort(
+      (a,b)=>Math.abs(b.shap)-Math.abs(a.shap)
+    ).slice(0,5);
+
+    let text = `
+<b>📌 What does this mean?</b><br><br>
+The model started from an average prediction of 
+<b>${Number(shapData.base).toFixed(3)}</b>.<br><br>
+<b>Main factors influencing this prediction:</b><br>
+`;
+
+    top.forEach(f=>{
+      let dir = f.shap > 0 ? "increased" : "decreased";
+      let strength = Math.abs(f.shap) > 0.05 ? "strongly" : "slightly";
+
+      text += `• <b>${f.name}</b> 
+      ${strength} ${dir} the prediction.<br>`;
+    });
+
+    text += `
+<br><b>Final predicted value:</b> 
+${Number(shapData.pred).toFixed(3)}
+<br><br>
+<small>
+This explanation applies only to this prediction.
+It explains model behavior, not real-world causation.
+</small>
+`;
+
+    document.getElementById("autoText").innerHTML = text;
+  }
+
+  {% else %}
+
+  document.getElementById("autoText").innerHTML =
+  "<i>SHAP data not available.</i>";
+
+  {% endif %}
+
+});
+</script>
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Regression Output</title>
+
+<style>
+body{
+    font-family:Arial;
+    padding:30px;
+     background:#0a1233;
+}
+/* Two column layout for technical LIME */
+.tech-grid{
+    display:flex;
+    gap:30px;
+    align-items:flex-start;
+}
+
+.tech-plot{
+    width:60%;
+}
+
+.tech-table{
+    width:40%;
+}
+
+
+/* -------- Tabs -------- */
+.tabs{
+    display:flex;
+    gap:12px;
+    margin-bottom:25px;
+}
+/* ===== ACCORDION HEADER ===== */
+details summary{
+    list-style:none;
+    cursor:pointer;
+    font-weight:bold;
+    padding:12px 16px;
+    background:#1e3a8a;       /* DARK BLUE */
+    color:white;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    transition:0.3s;
+}
+
+/* Remove default marker */
+details summary::-webkit-details-marker{
+    display:none;
+}
+
+/* Arrow */
+details summary::after{
+    content:"▾";            /* DOWN ARROW */
+    font-size:18px;
+    transition:0.3s;
+}
+
+/* WHEN OPEN */
+details[open] summary{
+    background:#3e8ef7;     /* LIGHT BLUE */
+}
+
+/* Arrow rotates sideways */
+details[open] summary::after{
+    content:"▸";            /* SIDE ARROW */
+}
+
+/* Hover */
+details summary:hover{
+    box-shadow:0 0 12px rgba(62,142,247,0.6);
+}
+
+/* WHITE BACKGROUND FOR TECHNICAL CONTENT ONLY */
+
+details .content{
+    background:white !important;
+    color:black;
+    border-radius:10px;
+    padding:18px;
+}
+
+/* Fix text inside */
+details .content *{
+    color:black !important;
+}
+
+/* Keep header blue */
+details summary{
+    color:white !important;
+}
+
+
+
+/* content box */
+details .card{
+    margin-top:12px;
+}
+
+
+.tab-btn{
+    padding:10px 18px;
+    border:none;
+    background:#e0e0e0;
+    cursor:pointer;
+    border-radius:6px;
+    font-weight:bold;
+}
+
+.tab-btn.active{
+    background:#3e8ef7;
+    color:white;
+}
+
+/* -------- SHAP Dropdown -------- */
+.dropdown{
+    position:relative;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:42px;
+    left:0;
+    background:#1f1f1f;
+    border-radius:6px;
+    min-width:180px;
+    z-index:10;
+}
+
+.dropdown-menu a{
+    display:block;
+    padding:10px;
+    color:white;
+    text-decoration:none;
+}
+
+.dropdown-menu a:hover{
+    background:#3e8ef7;
+}
+
+.dropdown.active .dropdown-menu{
+    display:block;
+}
+
+/* -------- Content -------- */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* -------- Cards -------- */
+
+
+/* ===== SHAP FORCE PLOT FIX ===== */
+.shap-force-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-top: 40px;
+    padding-bottom: 10px;
+}
+
+.shap-force-wrapper img {
+    display: block;
+    margin: 0 auto;
+    transform: scale(0.85);
+    transform-origin: top center;
+    max-width: none;
+}
+/* FORCE headings to top of cards */
+
+
+/* ENSURE ALL TEXT BLOCKS INSIDE DETAILS ARE WHITE */
+details .legend,
+details .factor-box,
+details .explanation-text{
+    background:white;
+    color:black;
+}
+
+details > .legend,
+details > .factor-box,
+details > .explanation-text{
+    background:white;
+    padding:12px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+/* FORCE WHITE BG FOR ALL TECHNICAL DROPDOWNS */
+
+/* Case 1: .content inside details */
+details .content{
+    background:white !important;
+    color:black !important;
+}
+
+/* Case 2: .card inside details */
+details > .card{
+    background:white !important;
+    color:black !important;
+}
+
+/* Fix text */
+details .card *,
+details .content *{
+    color:black !important;
+}
+
+
+/* Legend */
+.legend{
+    display:flex;
+    gap:15px;
+    margin-top:10px;
+    font-size:14px;
+}
+
+.dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    display:inline-block;
+}
+
+.red{background:#e74c3c;}
+.blue{background:#1f77b4;}
+.orange{background:#ff7f0e;}
+
+.factor-box{
+    margin-top:12px;
+    padding:12px;
+    background:#f2f4f8;
+    border-left:4px solid #3e8ef7;
+}
+
+.explanation-text{
+    margin-top:10px;
+    font-size:14px;
+    color:#333;
+}
+/* ===== INFO DOT (GLOBAL) ===== */
+.section-title{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+}
+
+.info-dot{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:white;
+    color:#2563eb;
+    font-size:12px;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:0.25s;
+    border:1px solid #c7d2fe;
+}
+
+.info-dot:hover{
+    transform:scale(1.15);
+    box-shadow:0 0 12px rgba(37,99,235,0.7);
+    background:#2563eb;
+    color:white;
+}
+/* HARD FIX – force headings to absolute top */
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:0;                 /* remove padding */
+    margin-bottom:25px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+
+/* Header inside card */
+.card > h3,
+.card > h2{
+    margin:0;
+    padding:14px 22px 10px;   /* top, sides */
+}
+
+/* Rest of card content */
+.card > *:not(h3):not(h2){
+    padding:0 22px 16px;
+}
+
+
+/* Fix section-title flex offset */
+.section-title{
+    align-items:flex-start !important;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= TABS ================= -->
+<div class="tabs">
+
+<button class="tab-btn active" onclick="openTab('result',this)">Result</button>
+<button class="tab-btn" onclick="openTab('lime',this)">LIME</button>
+
+<div class="dropdown" id="shapDropdown">
+    <button class="tab-btn" id="shapBtn" onclick="toggleDropdown()">
+        SHAP ▾
+    </button>
+
+    <div class="dropdown-menu">
+        <a href="#" onclick="openSubTab(event,'shapLocal')">Local Explanation</a>
+        <a href="#" onclick="openSubTab(event,'shapGlobal')">Global Explanation</a>
+    </div>
+</div>
+
+</div>
+
+<!-- ================= RESULT ================= -->
+<div id="result" class="tab-content active">
+
+<div class="card">
+<h3>Prediction Result</h3>
+<p><b>Predicted Value:</b> {{ prediction }}</p>
+</div>
+
+<div class="card">
+<h3>Model Performance</h3>
+<ul>
+<li>MAE: {{ metrics.MAE }}</li>
+<li>MSE: {{ metrics.MSE }}</li>
+<li>RMSE: {{ metrics.RMSE }}</li>
+</ul>
+</div>
+
+
+
+</div>
+
+<!-- ================= LIME ================= -->
+<div id="lime" class="tab-content">
+
+<div class="card">
+<h3 class="section-title">
+    LIME Explanation
+    <span class="info-dot" onclick="goToGuide()">i</span>
+</h3>
+
+<img src="data:image/png;base64,{{ lime_bar }}">
+
+<div class="legend">
+<span><span class="dot orange"></span> Increases Prediction</span>
+<span><span class="dot blue"></span> Decreases Prediction</span>
+</div>
+<div class="explanation-text">
+            This LIME bar plot explains how individual features locally influence the prediction.
+            Features shown in orange push the prediction higher, while blue features reduce the predicted value.
+        </div>
+
+
+<div class="factor-box">
+<b>Factors increasing the prediction:</b>
+<ul>
+{% for f in lime_positive_features %}
+<li>{{ f }}</li>
+{% endfor %}
+</ul>
+
+<b>Factors decreasing the prediction:</b>
+<ul>
+{% for f in lime_negative_features %}
+<li>{{ f }}</li>
+{% endfor %}
+</ul>
+</div>
+        <div class="factor-box">
+            Only the most influential features are displayed. Features with very small impact are omitted.
+            LIME explanations are approximate and may vary slightly between runs due to random sampling
+        </div>
+
+
+</div>
+
+<details>
+<summary>Technical (LIME)</summary>
+
+<div class="card shap-force-wrapper">
+     <div class="tech-grid">
+
+    <!-- LEFT: Graph -->
+    <div class="tech-plot">
+<img src="data:image/png;base64,{{ lime_technical_bar }}">
+</div>
+   <div class="tech-table">
+<table border="1" cellpadding="6" style="border-collapse:collapse;margin-top:15px;">
+<tr style="background:#f2f4f8;">
+<th>Feature</th>
+<th>Value</th>
+</tr>
+{% for k,v in feature_values.items() %}
+<tr>
+<td>{{ k }}</td>
+<td>{{ v }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+     </div>
+    <div class="explanation-text">
+        This technical LIME visualization shows how individual feature conditions
+        contribute positively or negatively to the prediction.
+    </div>
+
+</div>
+
+</details>
+
+</div>
+
+<!-- ================= SHAP LOCAL ================= -->
+<div id="shapLocal" class="tab-content">
+
+<div class="card">
+<h3 class="section-title">
+    SHAP – Local Explanation
+    <span class="info-dot" onclick="goToGuide()">i</span>
+</h3>
+
+<img src="data:image/png;base64,{{ shap_local_bar }}">
+
+<div class="legend">
+<span><span class="dot red"></span> Increases Prediction</span>
+<span><span class="dot blue"></span> Decreases Prediction</span>
+</div>
+               <div class="explanation-text">
+            This SHAP local bar plot shows how each feature contributes to this specific prediction.
+        </div>
+        <div class="factor-box">
+    <b>Features increasing the prediction:</b>
+    <ul>
+        {% for f in shap_local_positive_features %}
+            <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+
+    <b>Features decreasing the prediction:</b>
+    <ul>
+        {% for f in shap_local_negative_features %}
+            <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+        <div class="factor-box">
+            SHAP values represent exact feature contributions relative to the model baseline.
+        </div>
+    </div>
+
+
+
+
+
+<details>
+<summary>Technical – Force Plot</summary>
+
+<div class="card shap-force-wrapper">
+<img src="data:image/png;base64,{{ shap_force }}">
+</div>
+        <div class="legend">
+    <span><span class="dot red"></span> Increases Prediction</span>
+    <span><span class="dot blue"></span> Decreases Prediction</span>
+</div>
+<div class="factor-box">
+    <b>Features pushing prediction higher:</b>
+    <ul>
+        {% for f in shap_force_positive_features %}
+            <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+
+    <b>Features pushing prediction lower:</b>
+    <ul>
+        {% for f in shap_force_negative_features %}
+            <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+        <div class="explanation-text">
+            The force plot shows how features push the prediction from the base value to the final output.
+        </div>
+    
+</details>
+
+</div>
+
+<!-- ================= SHAP GLOBAL ================= -->
+<div id="shapGlobal" class="tab-content">
+
+<div class="card">
+<h3 class="section-title">
+    SHAP – Global Explanation
+    <span class="info-dot" onclick="goToGuide()">i</span>
+</h3>
+
+
+<img src="data:image/png;base64,{{ shap_global_bar }}">
+
+        <!-- ===== GENERAL EXPLANATION ===== -->
+        <div class="explanation-text">
+            <b>What this graph shows:</b><br>
+            This bar plot ranks features based on their <b>average impact</b> on the model’s predictions
+            across the entire dataset. A longer bar indicates a stronger overall influence.
+        </div>
+
+        <!-- ===== DYNAMIC FEATURE RANKING ===== -->
+        <div class="factor-box">
+            <b>Feature influence ranking (most → least influential):</b>
+            <ol>
+                {% for f in shap_global_ranking %}
+                    <li>
+                        <b>{{ f.feature }}</b>
+                        {% if loop.index == 1 %}
+                            – strongest driver of the prediction
+                        {% elif loop.index <= 3 %}
+                            – moderate influence
+                        {% else %}
+                            – relatively low influence
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <div class="explanation-text">
+            <b>Simple takeaway:</b><br>
+            The model relies more on the top-ranked features when making predictions,
+            while lower-ranked features contribute less to the final output.
+        </div>
+    
+
+
+<details>
+<summary>Technical – Summary Plot</summary>
+
+<div class="card">
+<img src="data:image/png;base64,{{ shap_beeswarm }}">
+
+<!-- ===== GENERAL HOW-TO-READ (STATIC) ===== -->
+        <div class="explanation-text">
+            <b>How to read this summary plot:</b>
+            <ul>
+                <li><b>Each dot</b> represents one data sample</li>
+                <li><b>SHAP value &gt; 0</b> → increases prediction</li>
+                <li><b>SHAP value &lt; 0</b> → decreases prediction</li>
+                <li><b style="color:#e74c3c;">Red</b> → high feature value</li>
+                <li><b style="color:#1f77b4;">Blue</b> → low feature value</li>
+                <li><b>Wider spread</b> → feature impact varies across samples</li>
+            </ul>
+        </div>
+
+        <!-- ===== DYNAMIC FEATURE-WISE INTERPRETATION ===== -->
+        <div class="factor-box">
+            <b>Feature-wise interpretation:</b>
+            <ul>
+                {% for f in shap_global_ranking %}
+                    <li>
+                        <b>{{ f.feature }}</b>:
+                        {% if loop.index == 1 %}
+                            shows a strong and dominant influence on predictions across the dataset.
+                        {% elif loop.index <= 3 %}
+                            has a noticeable but secondary influence on model output.
+                        {% else %}
+                            contributes minimally and does not significantly affect predictions.
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="explanation-text">
+            <b>Overall insight:</b><br>
+            This summary plot explains both <b>importance</b> and <b>direction of influence</b>
+            for all features across the dataset.
+        </div>
+    </div>
+
+</details>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+
+function clearActiveTabs(){
+    document.querySelectorAll(".tab-btn")
+    .forEach(b => b.classList.remove("active"));
+}
+
+function clearActiveContent(){
+    document.querySelectorAll(".tab-content")
+    .forEach(t => t.classList.remove("active"));
+}
+
+function openTab(id, btn){
+    clearActiveContent();
+    clearActiveTabs();
+
+    document.getElementById(id)
+    .classList.add("active");
+
+    btn.classList.add("active");
+
+    document.getElementById("shapDropdown")
+    .classList.remove("active");
+}
+
+function toggleDropdown(){
+    clearActiveTabs();
+
+    let dd = document.getElementById("shapDropdown");
+    dd.classList.toggle("active");
+
+    document.getElementById("shapBtn")
+    .classList.add("active");
+}
+function goToGuide(){
+    window.location.href="/info";
+}
+
+
+function openSubTab(e,id){
+    e.preventDefault();
+
+    clearActiveContent();
+    clearActiveTabs();
+
+    document.getElementById(id)
+    .classList.add("active");
+
+    document.getElementById("shapBtn")
+    .classList.add("active");
+
+    document.getElementById("shapDropdown")
+    .classList.add("active");
+}
+</script>
+
+</body>
+</html>

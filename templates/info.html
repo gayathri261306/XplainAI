@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Explainability Guide</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI;
+    background:#020617;
+    color:white;
+}
+
+
+/* Layout */
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+}
+
+/* Left aligned */
+h1{
+    margin-bottom:25px;
+}
+
+
+
+/* Cards */
+.card{
+    background:#0f172a;
+    padding:28px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    max-width:900px;
+}
+
+
+/* Back button */
+.tabs{
+    display:flex;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+/* ALL BUTTONS */
+.tab{
+    padding:10px 22px;
+    border-radius:20px;
+    background:#111827;
+    border:none;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.tab:hover{
+    background:#1f2937;
+}
+
+/* ACTIVE */
+.tab.active{
+    background:#7f8cff;
+    box-shadow:0 0 15px rgba(127,140,255,0.5);
+}
+
+/* SHAP DROPDOWN */
+.shap-wrap{ position:relative; }
+
+.shap-menu{
+    display:none;
+    position:absolute;
+    top:45px;
+    left:0;
+    background:#111827;
+    border-radius:12px;
+    overflow:hidden;
+    width:180px;
+}
+
+.shap-menu div{
+    padding:10px;
+    cursor:pointer;
+}
+
+.shap-menu div:hover{
+    background:#7f8cff;
+}
+
+/* BACK BUTTON GLOW */
+.back-btn{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#111827;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:#7f8cff;
+    box-shadow:0 0 20px rgba(127,140,255,0.8);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Back -->
+<div class="back-btn" onclick="history.back()">← Back</div>
+
+<div class="container">
+
+<h1>Explainability Guide</h1>
+
+<div class="tabs">
+    <button class="tab active" onclick="activateTab(this,'cls')">Classification</button>
+    <button class="tab" onclick="activateTab(this,'reg')">Regression</button>
+    <button class="tab" onclick="activateTab(this,'lime')">LIME</button>
+
+    <!-- SHAP -->
+    <div class="shap-wrap">
+        <button id="shapBtn" class="tab" onclick="toggleShap()">SHAP ▼</button>
+        <div id="shapMenu" class="shap-menu">
+            <div onclick="selectShap('shap_local')">Local Explanation</div>
+            <div onclick="selectShap('shap_global')">Global Explanation</div>
+        </div>
+    </div>
+</div>
+
+
+<!-- CLASSIFICATION -->
+<!-- CLASSIFICATION -->
+<div id="cls" class="content">
+<div class="card">
+
+<h3>Classification</h3>
+
+<p>
+<b>Definition:</b><br>
+Classification is a supervised machine learning technique used to assign input data
+into predefined categories or classes. The model learns patterns from labeled training
+data and predicts the class of new, unseen data points. The output variable is
+categorical (discrete).
+</p>
+
+<p><b>Examples:</b></p>
+<ul>
+
+<li>Stroke → Present/Not Present</li>
+<li>Student → Pass / Fail</li>
+</ul>
+
+<hr>
+
+<h4>Workflow / Steps</h4>
+
+<p><b>Step 1: Data Collection</b><br>
+Gather labeled datasets where the correct class is already known.
+</p>
+
+<p><b>Step 2: Data Preprocessing</b></p>
+<ul>
+<li>Handle missing values</li>
+<li>Encode categorical variables</li>
+<li>Scale numerical features</li>
+<li>Remove noise and outliers</li>
+</ul>
+
+<p><b>Step 3: Feature Selection</b><br>
+Select important attributes that influence prediction.
+</p>
+
+<p><b>Step 4: Train-Test Split</b><br>
+Split dataset into training and testing sets (e.g., 80/20 or 70/30).
+</p>
+
+<p><b>Step 5: Model Training</b><br>
+Train a classification algorithm using training data.
+</p>
+
+<p><b>Step 6: Prediction</b><br>
+Use trained model to predict class labels.
+</p>
+
+<p><b>Step 7: Model Evaluation</b><br>
+Evaluate using accuracy.
+</p>
+
+<hr>
+
+<h4>Output</h4>
+<ul>
+<li><b>Class Label:</b> Final predicted category</li>
+<li><b>Probability:</b> Confidence score</li>
+</ul>
+
+
+
+<hr>
+
+<h4>Evaluation metrics</h4>
+
+<p>
+<b>Accuracy</b> measures how many predictions are correct out of the total predictions.
+</p>
+
+<p>Formula:</p>
+<p>
+<pre>           Accuracy = (TP + TN) / (TP + TN + FP + FN)</pre>
+</p>
+
+<ul>
+<li><b>TP:</b> True Positive</li>
+<li><b>TN:</b> True Negative</li>
+<li><b>FP:</b> False Positive</li>
+<li><b>FN:</b> False Negative</li>
+</ul>
+
+<p>
+Accuracy is simple to understand but can be misleading for imbalanced datasets.
+</p>
+
+<hr>
+
+<h4>Algorithms</h4>
+
+<p><b>1. Random Forest</b></p>
+<ul>
+<li>Ensemble of multiple decision trees</li>
+<li>Each tree trained on random data samples</li>
+<li>Final prediction based on majority voting</li>
+<li>Reduces overfitting</li>
+<li>High accuracy</li>
+</ul>
+
+<p><b>2. K-Nearest Neighbors (KNN)</b></p>
+<ul>
+<li>Classifies based on nearest neighbors</li>
+<li>Uses distance metrics (Euclidean, Manhattan)</li>
+<li>No training phase</li>
+<li>Works well for small datasets</li>
+<li>Sensitive to noise and scaling</li>
+</ul>
+
+<p><b>3. Support Vector Machine (SVM)</b></p>
+<ul>
+<li>Finds optimal separating hyperplane</li>
+<li>Maximizes margin between classes</li>
+<li>Uses kernel functions for non-linear data</li>
+<li>Works well for high-dimensional datasets</li>
+</ul>
+
+</div>
+</div>
+
+
+<!-- REGRESSION -->
+<div id="reg" class="content" style="display:none">
+<div class="card">
+
+<h3>Regression</h3>
+
+<p>
+<b>Definition:</b><br>
+Regression is a supervised machine learning technique used to predict
+continuous numerical values. The model learns relationships between
+input features and a continuous target variable.
+</p>
+
+<p><b>Examples:</b></p>
+<ul>
+<li>House price → ₹45,00,000</li>
+<li>Student marks → 87</li>
+
+</ul>
+
+<hr>
+
+<h4>Workflow / Steps</h4>
+
+<p><b>Step 1: Data Collection</b><br>
+Gather labeled datasets where the output is a numerical value.
+</p>
+
+<p><b>Step 2: Data Preprocessing</b></p>
+<ul>
+<li>Handle missing values</li>
+<li>Encode categorical variables</li>
+<li>Scale numerical features</li>
+<li>Remove outliers</li>
+</ul>
+
+<p><b>Step 3: Feature Selection</b><br>
+Select important attributes that influence prediction.
+</p>
+
+<p><b>Step 4: Train-Test Split</b><br>
+Split dataset into training and testing sets (e.g., 80/20 or 70/30).
+</p>
+
+<p><b>Step 5: Model Training</b><br>
+Train a regression algorithm using training data.
+</p>
+
+<p><b>Step 6: Prediction</b><br>
+Use trained model to predict numerical values.
+</p>
+
+<p><b>Step 7: Model Evaluation</b><br>
+Evaluate using error metrics.
+</p>
+
+<hr>
+
+<h4>Output</h4>
+<ul>
+<li><b>Numeric Value:</b> Continuous prediction</li>
+<li><b>Range:</b> Real numbers</li>
+</ul>
+
+
+
+<hr>
+
+<h4>Evaluation Metrics</h4>
+<ol>
+<li><p><b>Mean Absolute Error (MAE)</b></p>
+<p>
+Measures average absolute difference between actual and predicted values.
+</p></li>
+
+<pre>MAE = Σ|Actual - Predicted| / N</pre>
+
+<li><p><b>Mean Squared Error (MSE)</b></p>
+<p>
+Penalizes large errors more heavily.
+</p>
+
+<pre>MSE = Σ(Actual - Predicted)² / N</pre></li>
+
+<li><p><b>Root Mean Squared Error (RMSE)</b></p>
+<p>
+Square root of MSE, interpretable in original units.
+</p>
+
+<pre>RMSE = √MSE</pre></li>
+
+</ol>
+<hr>
+
+<h4>Algorithms</h4>
+
+<p><b>1. Linear Regression</b></p>
+<ul>
+<li>Fits straight line to data</li>
+<li>Assumes linear relationship</li>
+<li>Easy to interpret</li>
+<li>Fast and efficient</li>
+</ul>
+
+<p><b>2. Decision Tree Regression</b></p>
+<ul>
+<li>Splits data based on conditions</li>
+<li>Handles non-linear patterns</li>
+<li>Easy to visualize</li>
+</ul>
+
+<p><b>3. XGBoost Regression</b></p>
+<ul>
+<li>Boosting-based ensemble model</li>
+<li>High accuracy</li>
+<li>Handles complex data patterns</li>
+<li>Regularization reduces overfitting</li>
+</ul>
+
+</div>
+</div>
+
+
+<!-- LIME -->
+<div id="lime" class="content" style="display:none">
+<div class="card">
+
+<h3>LIME (Local Interpretable Model-Agnostic Explanations)</h3>
+
+<p>
+<b>Definition:</b><br>
+LIME is an explainable AI technique used to interpret individual predictions
+made by any machine learning model. It explains why a model made a specific
+prediction by approximating the model locally with a simple, interpretable model.
+</p>
+
+<p>
+LIME is <b>model-agnostic</b>, meaning it can explain predictions from any model
+such as Random Forest, SVM, Neural Networks, etc.
+</p>
+
+<hr>
+
+<h4>Why LIME is Used</h4>
+<ul>
+<li>To understand black-box models</li>
+<li>To increase trust in predictions</li>
+<li>To detect bias and errors</li>
+<li>To improve model transparency</li>
+</ul>
+
+<hr>
+
+<h4>How LIME Works</h4>
+
+<p><b>Step 1: Select a Prediction</b><br>
+Choose a single data instance whose prediction needs to be explained.
+</p>
+
+<p><b>Step 2: Generate Perturbed Samples</b><br>
+LIME creates multiple synthetic data points by slightly modifying
+(feature perturbation) the original input.
+</p>
+
+<p><b>Step 3: Get Predictions</b><br>
+These new samples are passed through the trained black-box model
+to obtain predictions.
+</p>
+
+<p><b>Step 4: Weight Samples by Proximity</b><br>
+Samples closer to the original instance are given higher importance
+using a distance function.
+</p>
+
+<p><b>Step 5: Train Interpretable Model</b><br>
+A simple model is trained
+on the weighted samples.
+</p>
+
+<p><b>Step 6: Generate Explanation</b><br>
+The coefficients of the simple model indicate feature importance.
+Positive weights increase prediction, negative weights decrease it.
+</p>
+
+<hr>
+
+<h4>Output</h4>
+<ul>
+<li>Feature importance scores</li>
+<li>Positive & negative contributions</li>
+<li>Visual explanation charts</li>
+</ul>
+
+
+
+<hr>
+
+<h4>Advantages</h4>
+<ul>
+<li>Model independent</li>
+<li>Easy to understand</li>
+<li>Works for text, images, tabular data</li>
+<li>Improves trust and transparency</li>
+</ul>
+
+<hr>
+
+<h4>Limitations</h4>
+<ul>
+<li>Explanations are local (not global)</li>
+<li>Results may vary for same input</li>
+<li>Depends on quality of perturbations</li>
+<li>Not fully stable</li>
+</ul>
+
+<hr>
+
+<h4>Use Cases</h4>
+<ul>
+<li>Medical diagnosis explanation</li>
+<li>Credit approval decisions</li>
+<li>Model debugging</li>
+</ul>
+
+</div>
+</div>
+
+
+<!-- SHAP LOCAL -->
+<div id="shap_local" class="content" style="display:none">
+<div class="card">
+
+<h3>SHAP – Local Explanation</h3>
+
+<p>
+<b>Definition:</b><br>
+SHAP (SHapley Additive exPlanations) is an explainable AI technique used to
+interpret individual model predictions. It assigns each feature a contribution
+value showing how much it influenced a specific prediction.
+</p>
+
+<p>
+SHAP is based on <b>game theory</b>, where each feature is treated as a "player"
+that contributes to the final prediction.
+</p>
+
+<hr>
+
+<h4>Why SHAP Local is Used</h4>
+<ul>
+<li>To explain single predictions</li>
+<li>To understand black-box models</li>
+<li>To identify important features</li>
+<li>To build trust in AI systems</li>
+</ul>
+
+<hr>
+
+<h4>How SHAP Local Works</h4>
+
+<p><b>Step 1: Choose an Instance</b><br>
+Select a single data point whose prediction needs to be explained.
+</p>
+
+<p><b>Step 2: Compute Feature Contributions</b><br>
+SHAP calculates how each feature contributes to the prediction
+by considering all possible feature combinations.
+</p>
+
+<p><b>Step 3: Assign SHAP Values</b><br>
+Each feature gets a SHAP value:
+</p>
+<ul>
+<li><b>Positive value:</b> Increases prediction</li>
+<li><b>Negative value:</b> Decreases prediction</li>
+<li><b>Zero:</b> No effect</li>
+</ul>
+
+<p><b>Step 4: Visualization</b><br>
+Results are displayed using force plots, waterfall charts,
+or bar graphs.
+</p>
+
+<hr>
+
+<h4>SHAP Base Value</h4>
+
+<p>
+The <b>base value</b> is the starting point of a SHAP explanation.
+It represents the <b>average model prediction</b> over the entire training dataset.
+</p>
+
+<p>
+Think of the base value as:
+</p>
+<ul>
+<li>The model's default prediction</li>
+<li>What the model predicts before seeing any features</li>
+</ul>
+
+<p>
+<b>Final Prediction Formula:</b>
+</p>
+
+<pre>
+Final Prediction = Base Value + Sum of SHAP Values
+</pre>
+
+<p>
+This means:
+</p>
+<ul>
+<li>Base value → starting point</li>
+<li>SHAP values → push prediction up or down</li>
+</ul>
+
+<hr>
+
+<h4>Output</h4>
+<ul>
+<li>SHAP value for each feature</li>
+<li>Positive and negative contributions</li>
+<li>Visual force plot</li>
+<li>Clear explanation of prediction</li>
+</ul>
+
+<hr>
+
+<h4>Advantages</h4>
+<ul>
+<li>Strong theoretical foundation</li>
+<li>Consistent explanations</li>
+<li>Works for any model</li>
+<li>Highly accurate feature attribution</li>
+</ul>
+
+<hr>
+
+<h4>Limitations</h4>
+<ul>
+<li>Computationally expensive</li>
+<li>Slow for large datasets</li>
+<li>Difficult to scale</li>
+</ul>
+
+<hr>
+
+<h4>Use Cases</h4>
+<ul>
+<li>Medical diagnosis explanation</li>
+<li>Credit scoring justification</li>
+<li>Fraud detection analysis</li>
+</ul>
+
+</div>
+</div>
+
+
+<div id="shap_global" class="content" style="display:none">
+<div class="card">
+
+<h3>SHAP – Global Explanation</h3>
+
+<p>
+<b>Definition:</b><br>
+SHAP Global explanation is used to understand the overall behavior of a model
+across the entire dataset. It shows which features are most important on average
+and how they influence predictions globally.
+</p>
+
+<p>
+Unlike local SHAP (which explains a single prediction), global SHAP summarizes
+feature importance for <b>all data points</b>.
+</p>
+
+<hr>
+
+<h4>Why SHAP Global is Used</h4>
+<ul>
+<li>To understand model decision logic</li>
+<li>To identify most influential features</li>
+<li>To detect bias in models</li>
+<li>To validate domain knowledge</li>
+<li>To improve model trust</li>
+</ul>
+
+<hr>
+
+<h4>How SHAP Global Works</h4>
+
+<p><b>Step 1: Compute SHAP Values</b><br>
+SHAP values are calculated for every feature across all data points.
+</p>
+
+<p><b>Step 2: Aggregate Values</b><br>
+Absolute SHAP values are averaged to measure overall feature importance.
+</p>
+
+<p><b>Step 3: Rank Features</b><br>
+Features are sorted based on their average impact.
+</p>
+
+<p><b>Step 4: Visualization</b><br>
+Results are shown using:
+</p>
+<ul>
+<li>Summary plots (beeswarm)</li>
+<li>Dependence plots</li>
+</ul>
+
+
+
+<hr>
+
+<h4>Interpretation</h4>
+<ul>
+<li>Higher SHAP value → stronger impact</li>
+<li>Positive SHAP → increases prediction</li>
+
+<li>Negative SHAP → decreases prediction</li>
+<li>Wider spread → high variability</li>
+</ul>
+
+<hr>
+
+<h4>Output</h4>
+<ul>
+<li>Global feature importance ranking</li>
+<li>Understanding of feature behavior</li>
+<li>Model decision transparency</li>
+</ul>
+
+<hr>
+
+<h4>Advantages</h4>
+<ul>
+<li>Consistent feature ranking</li>
+<li>Strong theoretical foundation</li>
+<li>Model-agnostic</li>
+<li>Helps in fairness auditing</li>
+</ul>
+
+<hr>
+
+<h4>Limitations</h4>
+<ul>
+<li>Computationally expensive</li>
+<li>Does not explain individual predictions</li>
+<li>May hide local variations</li>
+</ul>
+
+<hr>
+
+<h4>Use Cases</h4>
+<ul>
+<li>Feature selection</li>
+<li>Model debugging</li>
+<li>Regulatory compliance</li>
+<li>Business decision support</li>
+</ul>
+
+</div>
+</div>
+
+</div>
+
+<script>
+function activateTab(btn,id){
+    resetTabs();
+    btn.classList.add("active");
+    showContent(id);
+}
+
+function resetTabs(){
+    document.querySelectorAll('.tab').forEach(
+        x=>x.classList.remove("active")
+    );
+    document.getElementById("shapMenu").style.display="none";
+}
+
+function showContent(id){
+    document.querySelectorAll('.content')
+    .forEach(x=>x.style.display="none");
+    document.getElementById(id).style.display="block";
+}
+
+/* SHAP */
+function toggleShap(){
+    const m=document.getElementById("shapMenu");
+    m.style.display = m.style.display=="block"?"none":"block";
+}
+
+function selectShap(id){
+    resetTabs();
+    document.getElementById("shapBtn").classList.add("active");
+    showContent(id);
+}
+
+
+</script>
+
+</body>
+</html>

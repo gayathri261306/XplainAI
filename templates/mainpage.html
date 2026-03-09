@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XplainAI</title>
+
+<style>
+/* ========== GLOBAL ========== */
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #0a1020, #020617);
+    color: white;
+}
+
+/* ========== ANIMATED BACKGROUND ========== */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+}
+
+/* ========== CENTERING ========== */
+.center {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ========== LANDING ========== */
+#landing {
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+#landing.hidden {
+    opacity: 0;
+    transform: translateY(-30px);
+    pointer-events: none;
+}
+
+/* 🔹 SLIGHTLY BIGGER TITLE */
+#landing h1 {
+    font-size: 68px;   /* was 60px */
+    margin: 0;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(120,140,255,0.6);
+}
+
+/* 🔹 SLIGHTLY BIGGER SUBTITLE */
+#landing p {
+    margin-top: 12px;
+    font-size: 18px;   /* was 16px */
+    opacity: 0.85;
+    letter-spacing: 1px;
+}
+
+/* ========== FORM CONTAINER ========== */
+#app {
+    display: none;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+#app.visible {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ========== GLASS CARD ========== */
+/* 🔹 SLIGHTLY BIGGER TABLE */
+.container {
+    width: 640px;     /* was 560px */
+    background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    backdrop-filter: blur(18px);
+    padding: 42px;    /* was 35px */
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+
+/* ========== FORM STYLES ========== */
+h2 {
+    text-align: center;
+    margin-top: 0;
+    font-size: 28px;   /* slightly bigger */
+}
+
+.upload-box {
+    margin: 28px 0;
+}
+
+/* 🔹 SLIGHTLY BIGGER LABEL TEXT */
+label {
+    font-size: 17px;   /* was 16px */
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.9;
+}
+.info-btn{
+    position:fixed;
+    top:22px;
+    right:22px;
+    font-size:26px;
+    cursor:pointer;
+    color:white;
+    z-index:9999;
+    background:rgba(0,0,0,0.45);
+    padding:6px 12px;
+    border-radius:50%;
+    border:2px solid #7f8cff;
+    transition:0.3s;
+}
+
+.info-btn:hover{
+    background:#7f8cff;
+    transform:scale(1.1);
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 14px;     /* was 12px */
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: white;
+}
+
+/* 🔹 SLIGHTLY BIGGER TASK BOXES */
+.task-box {
+    background: rgba(255,255,255,0.12);
+    padding: 18px;     /* was 15px */
+    margin: 14px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 17px;   /* added */
+}
+
+.task-box:hover {
+    background: rgba(120,140,255,0.3);
+}
+
+.description {
+    display: none;
+    margin-top: 10px;
+    font-size: 15px;   /* was 14px */
+    opacity: 0.85;
+}
+
+.task-box.expanded .description {
+    display: block;
+}
+
+/* 🔹 SLIGHTLY BIGGER BUTTON */
+button {
+    margin-top: 30px;
+    width: 100%;
+    padding: 16px;     /* was 14px */
+    font-size: 19px;   /* was 18px */
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #5a6cff, #7f8cff);
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    box-shadow: 0 15px 40px rgba(90,108,255,0.5);
+}
+
+
+</style>
+</head>
+<body>
+    <!-- Hamburger -->
+<div class="info-btn" onclick="goToInfo()">ⓘ</div>
+
+
+
+<!-- Sidebar -->
+
+
+
+
+
+<canvas id="bg"></canvas>
+
+<div class="center">
+
+<!-- ===== LANDING VIEW ===== -->
+<div id="landing" onclick="openApp()">
+    <h1>XplainAI</h1>
+    <p>A prediction explainability system</p>
+</div>
+
+<!-- ===== APP VIEW ===== -->
+<div id="app">
+    <div class="container">
+
+        <h2>XplainAI</h2>
+
+        <form method="POST" action="/select_target" enctype="multipart/form-data">
+
+            <div class="upload-box">
+                <label>Upload Dataset</label>
+                <input type="file" name="dataset" accept=".csv" required>
+            </div>
+
+            <label>Select Task</label>
+            <input type="hidden" name="task" id="task_input">
+
+            <div class="task-box" onclick="toggleAndSelect(this,'classification')">
+                Classification
+                <div class="description">
+                    Algorithms used:<br>
+                    SVM, KNN, Random Forest
+                </div>
+            </div>
+
+            <div class="task-box" onclick="toggleAndSelect(this,'regression')">
+                Regression
+                <div class="description">
+                    Algorithms used:<br>
+                    Decision tree, XG Boost, Linear Regression
+
+                </div>
+            </div>
+         
+
+
+            <button type="submit">Submit</button>
+
+        </form>
+
+    </div>
+</div>
+
+</div>
+
+<script>
+function openApp() {
+    document.getElementById("landing").classList.add("hidden");
+    const app = document.getElementById("app");
+    app.style.display = "block";
+    setTimeout(() => app.classList.add("visible"), 50);
+}
+
+function toggleAndSelect(element, value) {
+    document.querySelectorAll(".task-box").forEach(box => {
+        if (box !== element) box.classList.remove("expanded");
+    });
+    element.classList.toggle("expanded");
+    document.getElementById("task_input").value = value;
+}
+
+/* ===== LIVE BACKGROUND ===== */
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+let w, h;
+const points = [];
+
+function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+for (let i = 0; i < 120; i++) {
+    points.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4
+    });
+}
+/* ===== SIDEBAR LOGIC ===== */
+function goToInfo(){
+    window.location.href="/info";
+}
+
+/* Accordion */
+
+
+function animate() {
+    ctx.clearRect(0,0,w,h);
+    points.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        ctx.fillStyle = "#9fb0ff";
+        ctx.fillRect(p.x, p.y, 2, 2);
+
+        points.forEach(q => {
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if (d < 120) {
+                ctx.strokeStyle = "rgba(150,170,255,0.15)";
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+            }
+        });
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+
+
+</script>
+
+</body>
+</html>
